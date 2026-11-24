@@ -10,16 +10,22 @@ class Testimonial extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'name',
-        'role',
-        'rating',
-        'message',
-        'photo',
-        'is_active',
+        'user_id', 'booking_id', 'name', 'role', 'rating', 'message', 'photo', 'is_active', 'status', 'is_edited',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'is_edited' => 'boolean',
         'rating'    => 'integer',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function booking()
+    {
+        return $this->belongsTo(Booking::class);
+    }
 }

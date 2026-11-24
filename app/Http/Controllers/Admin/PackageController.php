@@ -8,6 +8,7 @@ use App\Models\Treatment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 
 class PackageController extends Controller
@@ -18,7 +19,6 @@ class PackageController extends Controller
     {
         $query = Package::with('items');
 
-        // Filter unit (tab)
         $unit = $request->get('unit', 'all');
         if (!in_array($unit, ['all', 'person', 'couple'])) {
             $unit = 'all';
@@ -27,7 +27,6 @@ class PackageController extends Controller
             $query->where('unit', $unit);
         }
 
-        // Filter featured
         $filter = $request->get('featured') == '1' ? 'featured' : 'all';
         if ($filter === 'featured') {
             $query->where('is_featured', 1)->orderBy('featured_at');
@@ -37,7 +36,6 @@ class PackageController extends Controller
 
         $packages = $query->get();
 
-        // Count per unit (global, bukan hasil filter)
         $countsPerUnit = Package::query()
             ->selectRaw('unit, COUNT(*) as total')
             ->whereNotNull('unit')
@@ -46,7 +44,6 @@ class PackageController extends Controller
 
         $countsAll = Package::count();
 
-        // Featured count (di unit yang lagi dipilih)
         $featuredQuery = Package::where('is_featured', 1);
         if ($unit !== 'all') {
             $featuredQuery->where('unit', $unit);
@@ -127,6 +124,7 @@ class PackageController extends Controller
             }
 
             $this->saveItems($package, $request->items);
+            Cache::forget('homepage_data');
 
             return redirect()
                 ->route('admin.packages.index')
@@ -191,15 +189,11 @@ class PackageController extends Controller
                 'saving_percent'   => $savingPercent,
             ];
 
-            // FIFO logic: cuma sentuh featured_at kalau statusnya BERUBAH
             if (!$wasFeatured && $isFeatured) {
-                // 0 → 1: fresh featured
                 $data['featured_at'] = now();
             } elseif ($wasFeatured && !$isFeatured) {
-                // 1 → 0: un-featured
                 $data['featured_at'] = null;
             }
-            // 1 → 1: JANGAN sentuh featured_at (biar FIFO akurat)
 
             if ($request->hasFile('image')) {
                 if ($package->image && Storage::disk('public')->exists($package->image)) {
@@ -216,6 +210,7 @@ class PackageController extends Controller
 
             $package->items()->delete();
             $this->saveItems($package, $request->items);
+            Cache::forget('homepage_data');
 
             return redirect()
                 ->route('admin.packages.index')
@@ -227,14 +222,11 @@ class PackageController extends Controller
     {
         $package->items()->delete();
         $package->delete();
+        Cache::forget('homepage_data');
 
         return back()->with('success', 'Package deleted.');
     }
 
-    /**
-     * FIFO: kalau featured > MAX_FEATURED, unset yang paling lama
-     * (exclude package yang baru aja di-set biar ga ke-unset sendiri)
-     */
     private function enforceFeaturedLimit(int $exceptId): void
     {
         $featuredCount = Package::where('is_featured', 1)->count();

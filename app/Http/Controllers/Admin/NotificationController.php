@@ -6,16 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\ContactMessage;
 use App\Models\NewsletterSubscriber;
+use App\Models\Testimonial;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str; // Tambahan buat limit string
 
 class NotificationController extends Controller
 {
-    /**
-     * Ambil notif terbaru — dipake buat polling bell icon.
-     * Return JSON: { items: [...], total: N, unread: M }
-     */
     public function index(Request $request)
     {
         $adminId = auth()->id() ?? 0;
@@ -28,20 +26,12 @@ class NotificationController extends Controller
         return response()->json($payload);
     }
 
-    /**
-     * Bangun payload notif: gabung dari 4 sumber, sort created_at DESC.
-     */
     private function buildPayload(): array
     {
         $items = [];
 
-        // ===== 1. BOOKING PAID (Pembayaran Diterima) =====
-        // Ganti STATUS_CONFIRMED jadi STATUS_PAID
-        $paid = Booking::where('status', Booking::STATUS_PAID)
-            ->latest('paid_at')
-            ->take(20)
-            ->get();
-
+        // 1. BOOKING PAID
+        $paid = Booking::where('status', Booking::STATUS_PAID)->latest('paid_at')->take(20)->get();
         foreach ($paid as $b) {
             $items[] = [
                 'id'         => 'booking-paid-' . $b->id,
@@ -56,12 +46,8 @@ class NotificationController extends Controller
             ];
         }
 
-        // ===== 2. BOOKING CANCELLED =====
-        $cancelled = Booking::where('status', Booking::STATUS_CANCELLED)
-            ->latest('cancelled_at')
-            ->take(20)
-            ->get();
-
+        // 2. BOOKING CANCELLED
+        $cancelled = Booking::where('status', Booking::STATUS_CANCELLED)->latest('cancelled_at')->take(20)->get();
         foreach ($cancelled as $b) {
             $subtitle = $b->booking_code;
             if ($b->cancel_reason) {
@@ -80,12 +66,8 @@ class NotificationController extends Controller
             ];
         }
 
-        // ===== 3. CONTACT MESSAGES UNREAD =====
-        $messages = ContactMessage::where('status', 'unread')
-            ->latest('created_at')
-            ->take(20)
-            ->get();
-
+        // 3. CONTACT MESSAGES UNREAD
+        $messages = ContactMessage::where('status', 'unread')->latest('created_at')->take(20)->get();
         foreach ($messages as $m) {
             $items[] = [
                 'id'         => 'message-' . $m->id,
@@ -100,7 +82,7 @@ class NotificationController extends Controller
             ];
         }
 
-        // ===== 4. NEWSLETTER SUBSCRIBERS (7 hari terakhir) =====
+        // 4. NEWSLETTER SUBSCRIBERS
         $subs = NewsletterSubscriber::where('is_active', 1)
             ->where('subscribed_at', '>=', Carbon::now()->subDays(7))
             ->latest('subscribed_at')
@@ -121,15 +103,28 @@ class NotificationController extends Controller
             ];
         }
 
-        // ===== SORT: created_at DESC =====
+        // 5. NEW TESTIMONIALS (TAMBAHAN)
+        $testimonials = Testimonial::latest('created_at')->take(20)->get();
+        foreach ($testimonials as $t) {
+            $items[] = [
+                'id'         => 'testimonial-' . $t->id,
+                'type'       => 'new_testimonial',
+                'title'      => 'Testimonial baru dari ' . ($t->name ?: 'User'),
+                'subtitle'   => Str::limit($t->message, 50),
+                'url'        => route('admin.testimonials.show', $t->id),
+                'icon'       => 'star',
+                'tone'       => 'warning',
+                'time_ago'   => $t->created_at ? $t->created_at->diffForHumans() : '',
+                'created_at' => $t->created_at ? $t->created_at->toIso8601String() : now()->toIso8601String(),
+            ];
+        }
+
         usort($items, function ($a, $b) {
             return strcmp($b['created_at'], $a['created_at']);
         });
 
-        $items = array_slice($items, 0, 30);
-
         return [
-            'items' => array_values($items),
+            'items' => array_values(array_slice($items, 0, 30)),
             'total' => count($items),
         ];
     }

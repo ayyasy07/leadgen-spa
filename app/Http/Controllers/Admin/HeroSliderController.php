@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\HeroSlider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 
 class HeroSliderController extends Controller
 {
@@ -44,6 +45,7 @@ class HeroSliderController extends Controller
         }
 
         HeroSlider::create($data);
+        Cache::forget('homepage_data');
 
         return redirect()
             ->route('admin.hero-sliders.index')
@@ -79,6 +81,7 @@ class HeroSliderController extends Controller
         }
 
         $heroSlider->update($data);
+        Cache::forget('homepage_data');
 
         return redirect()
             ->route('admin.hero-sliders.index')
@@ -92,14 +95,11 @@ class HeroSliderController extends Controller
         }
 
         $heroSlider->delete();
+        Cache::forget('homepage_data');
 
         return back()->with('success', 'Hero slider deleted.');
     }
 
-    /**
-     * Reorder hero sliders (drag & drop).
-     * Body: { order: [id1, id2, id3, ...] }
-     */
     public function reorder(Request $request)
     {
         $request->validate([
@@ -110,6 +110,8 @@ class HeroSliderController extends Controller
         foreach ($request->order as $index => $id) {
             HeroSlider::where('id', $id)->update(['sort_order' => $index + 1]);
         }
+
+        Cache::forget('homepage_data');
 
         return response()->json(['success' => true]);
     }

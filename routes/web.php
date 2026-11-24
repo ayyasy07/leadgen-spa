@@ -17,6 +17,7 @@ use App\Http\Controllers\Frontend\PaymentController;
 use App\Http\Controllers\Frontend\BlogController;
 use App\Http\Controllers\Frontend\HistoryController;
 use App\Http\Controllers\Frontend\ProfileController;
+use App\Http\Controllers\Frontend\PasswordResetController;
 
 // ============================================
 // HOME
@@ -25,7 +26,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('home', function () { return redirect('/'); });
 
 // ============================================
-// DUITKU CALLBACK (Ditaruh di web.php biar pasti kebaca)
+// DUITKU CALLBACK
 // ============================================
 Route::post('api/duitku/callback', [PaymentController::class, 'callback'])->name('duitku.callback');
 
@@ -39,9 +40,16 @@ Route::get('packages', [PackageController::class, 'index'])->name('packages.inde
 Route::get('gallery', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+
+// ============================================
+// TESTIMONIALS (HANYA LIST)
+// ============================================
 Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
+
 Route::view('contact', 'user.pages.contact')->name('contact.index');
 Route::post('contact', [ContactController::class, 'store'])->name('contact.store');
+Route::view('privacy', 'user.pages.privacy')->name('privacy');
+Route::view('terms', 'user.pages.terms')->name('terms');
 Route::post('newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
 
 // ============================================
@@ -60,12 +68,18 @@ Route::get('payment/status/{code}', [PaymentController::class, 'status'])->name(
 Route::post('payment/create/{code}', [PaymentController::class, 'create'])->name('payment.create');
 
 // ============================================
-// HISTORY ORDER USER
+// HISTORY ORDER USER & TESTIMONIAL
 // ============================================
 Route::get('history', [HistoryController::class, 'index'])->name('history.index');
 Route::get('history/{code}/proof', [HistoryController::class, 'proof'])->name('history.proof');
 Route::get('history/{code}', [HistoryController::class, 'show'])->name('history.show');
 Route::post('history/{code}/cancel', [HistoryController::class, 'cancel'])->name('history.cancel');
+
+// Route Testimoni Baru
+Route::middleware('auth')->group(function () {
+    Route::post('history/{code}/testimonial', [HistoryController::class, 'storeTestimonial'])->name('history.testimonial.store');
+    Route::put('history/{code}/testimonial', [HistoryController::class, 'updateTestimonial'])->name('history.testimonial.update');
+});
 
 // ============================================
 // PROFILE USER
@@ -83,6 +97,14 @@ Route::middleware('loggedin')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->name('login.store');
     Route::get('register', [AuthController::class, 'registerView'])->name('register.index');
     Route::post('register', [AuthController::class, 'register'])->name('register.store');
+
+    // ============================================
+    // PASSWORD RESET
+    // ============================================
+    Route::get('forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('forgot-password', [PasswordResetController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {

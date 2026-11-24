@@ -188,6 +188,12 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
     Route::post('galleries/bulk', [GalleryController::class, 'bulk'])->name('galleries.bulk');
 
     // ==========================================
+    // TESTIMONIALS (Custom action harus di atas resource)
+    // ==========================================
+    Route::post('testimonials/{testimonial}/approve', [TestimonialController::class, 'approve'])->name('testimonials.approve');
+    Route::post('testimonials/{testimonial}/hide', [TestimonialController::class, 'hide'])->name('testimonials.hide');
+
+    // ==========================================
     // RESOURCE CRUD
     // ==========================================
     Route::resource('treatments', TreatmentController::class);

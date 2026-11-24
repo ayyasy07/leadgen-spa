@@ -50,8 +50,8 @@
         <div>
             <h4>Legal</h4>
             <ul>
-                <li><a href="https://share.google/lI8ncPoJ4fvZMXWBT">Privacy Policy</a></li>
-                <li><a href="https://share.google/KDigzvKEetS6i7XP2">Terms of Service</a></li>
+                <li><a href="{{ route('privacy') }}">Privacy Policy</a></li>
+<li><a href="{{ route('terms') }}">Terms of Service</a></li>
             </ul>
         </div>
         <div>

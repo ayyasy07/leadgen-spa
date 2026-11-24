@@ -91,7 +91,7 @@
         box-shadow: 0 4px 12px rgba(247,108,108,0.2);
     }
 
-    /* CSS LIST & BOLD FIX (ANTI OVERKILL & LDR) */
+    /* CSS LIST & BOLD FIX */
     .chat-bubble ul, .chat-bubble ol, .chat-list {
         margin: 4px 0 4px 0 !important; 
         padding-left: 20px !important;
@@ -108,15 +108,12 @@
     .chat-bubble li::marker, .chat-list li::marker { color: #1f2937 !important; font-size: 1em !important; }
     .chat-bubble strong { font-weight: 700; color: #111827; }
     .chat-bubble p { margin-top: 0 !important; margin-bottom: 4px !important; line-height: 1.4 !important; }
-    
     .chat-bubble br + br { display: none !important; }
-
     .chat-bubble ul ul, .chat-bubble ol ol, .chat-bubble ul ol, .chat-bubble ol ul {
         margin-top: 2px !important;
         margin-bottom: 2px !important;
         padding-left: 15px !important;
     }
-    .chat-bubble li { margin-bottom: 2px !important; }
 
     .chat-suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .suggestion-btn {
@@ -147,10 +144,7 @@
         display: flex; flex-direction: column; overflow: hidden;
     }
     
-    /* SEMBUNYIIN QUICK REPLIES DI ATAS INPUT */
-    .chat-quick-replies {
-        display: none; 
-    }
+    .chat-quick-replies { display: none; }
 
     .chatbot-footer {
         margin: 4px 18px 16px; padding: 5px 5px 5px 18px;
@@ -169,7 +163,6 @@
         transition: opacity .15s, transform .15s;
     }
     .chatbot-footer button:hover { transform: scale(1.05); }
-    
     .chatbot-footer button.stop-mode { background: #ef4444; }
 
     @media (max-width: 600px) {
@@ -197,9 +190,7 @@
     <div class="chatbot-body" id="chatbotBody"></div>
 
     <div class="chatbot-footer-wrap">
-        <!-- DIKOSONGIN KARENA UDAH DIPINDAH KE DALAM BUBBLE -->
         <div class="chat-quick-replies"></div>
-
         <div class="chatbot-footer">
             <div class="chatbot-input-wrap">
                 <input type="text" id="chatbotInput" placeholder="Ask me anything..." onkeypress="handleChatEnter(event)">
@@ -218,15 +209,20 @@
     const sendBtn = document.getElementById('chatbotSendBtn');
     const sendIcon = document.getElementById('sendIcon');
 
+    // LOGIKA AUTH & SESSION CLEANUP
     const authStatus = '{{ Auth::check() ? "user_" . Auth::id() : "guest" }}';
     const lastAuthStatus = localStorage.getItem('chatbot_auth_status');
     
+    // Kalo status berubah (guest -> login, login -> logout, login A -> login B)
     if (lastAuthStatus !== authStatus) {
+        // Hapus history lama & session lama
         localStorage.removeItem('chatbotHistory_' + (localStorage.getItem('chatbotSessionId') || ''));
         localStorage.removeItem('chatbotSessionId');
+        // Set status auth yang baru
         localStorage.setItem('chatbot_auth_status', authStatus);
     }
 
+    // Generate Session ID Baru
     const sessionId = localStorage.getItem('chatbotSessionId') || 'sess_' + Date.now();
     localStorage.setItem('chatbotSessionId', sessionId);
     const HISTORY_KEY = 'chatbotHistory_' + sessionId;
@@ -243,27 +239,12 @@
     });
 
     function persist() {
+        // Simpan history yang statusnya 'done' aja ke localStorage
         const cleanHistory = chatHistory.filter(m => m.status === 'done');
         localStorage.setItem(HISTORY_KEY, JSON.stringify(cleanHistory));
     }
 
-    async function initChat() {
-        try {
-            const res = await fetch('/chatbot/history');
-            const data = await res.json();
-            if (data.history && data.history.length > 0) {
-                chatHistory = data.history.map(h => ({
-                    ...h,
-                    id: 'hist-' + Math.random().toString(36).slice(2,6),
-                    suggestions: h.suggestions || []
-                }));
-            }
-        } catch(e) {
-            console.log('Gagal load session history', e);
-        }
-        renderChat();
-    }
-
+    // HAPUS FUNGSI initChat() YANG NEMBAK BACKEND
     function renderChat() {
         chatBody.innerHTML = '';
         if (chatHistory.length === 0) {
@@ -299,7 +280,7 @@
             msg.suggestions.forEach(sug => {
                 const btn = document.createElement('button');
                 btn.className = 'suggestion-btn';
-                btn.innerText = sug; // TANPA EMOJI
+                btn.innerText = sug;
                 btn.onclick = () => { inputEl.value = sug; sendChatMessage(); };
                 sugWrap.appendChild(btn);
             });
@@ -434,7 +415,6 @@
         }
     }
 
-    // ============ INSTAN (TANPA EFEK NGETIK) ============
     function streamBotReply(botMsg, html) {
         return new Promise(resolve => {
             const row = document.createElement('div');
@@ -445,7 +425,6 @@
             bubble.className = 'chat-bubble';
             bubble.innerHTML = html.replace(/\n/g, '<br>');
 
-            // LANGSUNG TAMPILIN FULL
             row.appendChild(bubble);
             chatBody.appendChild(row);
             requestAnimationFrame(() => row.classList.add('enter'));
@@ -483,5 +462,6 @@
         scrollBottom(true);
     }
 
-    initChat();
+    // PANGGIL RENDER CHAT LANGSUNG (TANPA INIT CHAT)
+    renderChat();
 </script>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -71,13 +72,18 @@ class UserController extends Controller
     }
 
     /**
-     * Show user + riwayat booking.
+     * Show user + riwayat booking + testimonial.
      */
     public function show(User $user)
     {
         // Ambil riwayat booking user
         $bookings = Booking::where('user_id', $user->id)
             ->orderByDesc('created_at')
+            ->get();
+
+        // Ambil riwayat testimonial user
+        $testimonials = Testimonial::where('user_id', $user->id)
+            ->latest()
             ->get();
 
         // Revenue statuses — konsisten sama Dashboard
@@ -101,6 +107,7 @@ class UserController extends Controller
         return view('pages.users-crud.show', [
             'user'         => $user,
             'bookings'     => $bookings,
+            'testimonials' => $testimonials,
             'bookingStats' => $bookingStats,
             'layout'       => 'side-menu',
         ]);

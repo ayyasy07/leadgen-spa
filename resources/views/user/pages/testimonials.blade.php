@@ -42,7 +42,7 @@
     /* ===== GRID ===== */
     .testimonials {
         padding: 80px 0 70px;
-        text-align: left; /* ← FIX: paksa rata kiri */
+        text-align: left;
     }
     .testimonial-grid {
         display: grid;
@@ -52,7 +52,7 @@
         margin: 0 auto 44px;
         padding: 0 32px;
         align-items: stretch;
-        text-align: left; /* ← FIX */
+        text-align: left;
     }
 
     /* ===== CARD ===== */
@@ -67,22 +67,16 @@
         animation: fadeInUp .6s ease both;
         animation-delay: var(--reveal-delay, 0s);
         overflow: hidden;
-
         display: flex;
         flex-direction: column;
         height: 100%;
         position: relative;
-
-        text-align: left; /* ← FIX: paksa rata kiri di card */
+        text-align: left;
     }
-    /* garis aksen tipis di atas card, muncul saat hover */
     .t-card::before {
         content: '';
         position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
+        top: 0; left: 0; right: 0; height: 3px;
         background: var(--primary);
         transform: scaleX(0);
         transform-origin: left;
@@ -99,21 +93,17 @@
         to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ===== STARS (di atas) ===== */
-    .t-card .t-stars,
-    .t-stars {
+    .t-card .t-stars, .t-stars {
         color: var(--primary);
         font-size: 11px;
         letter-spacing: 2px;
-        display: block;           /* ← FIX: dari inline-block → block */
-        text-align: left;         /* ← FIX: paksa rata kiri */
+        display: block;
+        text-align: left;
         margin-bottom: 14px;
         line-height: 1;
     }
 
-    /* ===== QUOTE (tengah, flex-grow) ===== */
-    .t-card .t-quote,
-    .t-quote {
+    .t-card .t-quote, .t-quote {
         color: var(--gray);
         font-size: 13.5px;
         line-height: 1.85;
@@ -121,224 +111,107 @@
         flex: 1;
         margin: 0 0 18px;
         word-break: break-word;
-
         display: -webkit-box;
         -webkit-line-clamp: 5;
         -webkit-box-orient: vertical;
         overflow: hidden;
-
-        text-align: left;         /* ← FIX: paksa rata kiri */
+        text-align: left;
     }
 
-    /* ===== FOOTER: AVATAR + NAMA (di bawah) ===== */
-    .t-card .t-foot,
-    .t-foot {
+    .t-card .t-foot, .t-foot {
         display: flex;
         align-items: center;
-        justify-content: flex-start;  /* ← FIX: dari center → flex-start */
+        justify-content: flex-start;
         gap: 12px;
         padding-top: 16px;
         border-top: 1px solid var(--line);
         margin-top: auto;
-        text-align: left;             /* ← FIX */
+        text-align: left;
     }
     .t-foot img {
-        width: 42px;
-        height: 42px;
-        border-radius: 50%;
-        object-fit: cover;
-        flex: none;
-        cursor: default;
-        pointer-events: none;
+        width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+        flex: none; cursor: default; pointer-events: none;
         box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--line);
         transition: box-shadow .3s ease;
     }
-    .t-card:hover .t-foot img {
-        box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--primary);
-    }
-    .t-foot-info {
-        flex: 1;
-        min-width: 0;
-        text-align: left;        /* ← FIX */
-    }
+    .t-card:hover .t-foot img { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--primary); }
+    .t-foot-info { flex: 1; min-width: 0; text-align: left; }
     .t-foot-info h4 {
-        font-size: 14px;
-        font-weight: 600;
-        margin: 0 0 2px;
-        color: var(--ink);
-        line-height: 1.2;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        text-align: left;        /* ← FIX */
+        font-size: 14px; font-weight: 600; margin: 0 0 2px; color: var(--ink);
+        line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;
     }
-    .t-foot-info .role {
-        font-size: 11.5px;
-        color: var(--gray);
-        line-height: 1.2;
-        text-align: left;        /* ← FIX */
-    }
+    .t-foot-info .role { font-size: 11.5px; color: var(--gray); line-height: 1.2; text-align: left; }
 
-    /* ===== ARROW — simpel, tanpa lingkaran/background ===== */
     .t-arrow {
-        flex: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--primary);
-        font-size: 12px;
-        opacity: .45;
-        transform: translateX(0);
+        flex: none; display: flex; align-items: center; justify-content: center;
+        color: var(--primary); font-size: 12px; opacity: .45; transform: translateX(0);
         transition: transform .3s cubic-bezier(.22, .8, .3, 1), opacity .3s ease;
     }
-    .t-card:hover .t-arrow {
-        opacity: 1;
-        transform: translateX(5px);
-    }
+    .t-card:hover .t-arrow { opacity: 1; transform: translateX(5px); }
 
     /* ===== LOAD MORE ===== */
     .load-more {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        margin: 0 auto;
-        padding: 6px 2px;
-        background: transparent;
-        border: none;
-        font-size: 12.5px;
-        font-weight: 600;
-        letter-spacing: .3px;
-        color: var(--ink);
-        cursor: pointer;
-        font-family: 'Montserrat', sans-serif;
-        position: relative;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        margin: 0 auto; padding: 6px 2px; background: transparent; border: none;
+        font-size: 12.5px; font-weight: 600; letter-spacing: .3px; color: var(--ink);
+        cursor: pointer; font-family: 'Montserrat', sans-serif; position: relative;
         transition: color .25s ease;
     }
     .load-more::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 1px;
-        background: var(--primary);
-        transform: scaleX(.25);
-        transform-origin: center;
+        content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+        background: var(--primary); transform: scaleX(.25); transform-origin: center;
         transition: transform .35s cubic-bezier(.22, .8, .3, 1);
     }
-    .load-more i {
-        font-size: 10px;
-        transition: transform .3s ease;
-    }
+    .load-more i { font-size: 10px; transition: transform .3s ease; }
     .load-more:hover { color: var(--primary); }
     .load-more:hover::after { transform: scaleX(1); }
     .load-more:hover i { transform: translateY(3px); }
     .load-more.hidden { display: none; }
 
     .empty-state {
-        grid-column: 1 / -1;
-        text-align: center;
-        padding: 60px 20px;
-        color: var(--gray);
-        font-size: 14px;
+        grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--gray); font-size: 14px;
     }
 
     /* ===== MODAL ===== */
     .modal-overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, .6);
-        backdrop-filter: blur(6px);
-        z-index: 10000;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
+        position: fixed; inset: 0; background: rgba(0, 0, 0, .6); backdrop-filter: blur(6px);
+        z-index: 10000; display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-overlay.active { display: flex; }
-
     .modal-content {
-        background: #fff;
-        border-radius: 20px;
-        max-width: 500px;
-        width: 100%;
-        padding: 34px 32px 28px;
-        position: relative;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
-        animation: popIn .3s ease;
-        text-align: left;        /* ← FIX: modal juga rata kiri */
+        background: #fff; border-radius: 20px; max-width: 500px; width: 100%;
+        padding: 34px 32px 28px; position: relative; box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+        animation: popIn .3s ease; text-align: left;
     }
-    @keyframes popIn {
-        from { transform: scale(.95); opacity: 0; }
-        to   { transform: scale(1); opacity: 1; }
-    }
+    @keyframes popIn { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
     .modal-close {
-        position: absolute;
-        top: 14px;
-        right: 14px;
-        background: transparent;
-        border: none;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        font-size: 13px;
-        cursor: pointer;
-        color: var(--gray);
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        position: absolute; top: 14px; right: 14px; background: transparent; border: none;
+        width: 30px; height: 30px; border-radius: 50%; font-size: 13px; cursor: pointer;
+        color: var(--gray); display: flex; align-items: center; justify-content: center;
         transition: background .25s ease, color .25s ease, transform .3s ease;
     }
-    .modal-close:hover {
-        background: rgba(247, 108, 108, .1);
-        color: var(--primary);
-        transform: rotate(90deg);
-    }
+    .modal-close:hover { background: rgba(247, 108, 108, .1); color: var(--primary); transform: rotate(90deg); }
 
     .modal-content .t-stars { margin-bottom: 14px; }
     .modal-content .t-quote {
-        font-size: 15px;
-        line-height: 1.9;
-        color: var(--gray);
-        font-style: italic;
-        margin-bottom: 22px;
-        display: block;
-        -webkit-line-clamp: unset;
-        -webkit-box-orient: unset;
-        overflow: visible;
-        flex: none;
+        font-size: 15px; line-height: 1.9; color: var(--gray); font-style: italic;
+        margin-bottom: 22px; display: block; -webkit-line-clamp: unset; -webkit-box-orient: unset; overflow: visible; flex: none;
     }
-    .modal-content .t-foot {
-        padding-top: 18px;
-        margin-top: 0;
-    }
-    .modal-content .t-foot img {
-        width: 46px;
-        height: 46px;
-    }
+    .modal-content .t-foot { padding-top: 18px; margin-top: 0; }
+    .modal-content .t-foot img { width: 46px; height: 46px; }
     .modal-content .t-foot-info h4 { font-size: 15px; }
     .modal-content .t-arrow { display: none; }
 
     @media (prefers-reduced-motion: reduce) {
         .t-card, .t-card::before, .t-arrow, .load-more, .load-more::after, .load-more i, .modal-content {
-            animation: none;
-            transition: none;
+            animation: none; transition: none;
         }
     }
-    @media (max-width: 900px) {
-        .testimonial-grid { grid-template-columns: 1fr 1fr; }
-    }
+    @media (max-width: 900px) { .testimonial-grid { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 600px) {
-        .testimonial-grid {
-            grid-template-columns: 1fr;
-            padding: 0 20px;
-            gap: 18px;
-        }
-        .t-card {
-            padding: 26px 22px 20px;
-        }
+        .testimonial-grid { grid-template-columns: 1fr; padding: 0 20px; gap: 18px; }
+        .t-card { padding: 26px 22px 20px; }
         .t-arrow { opacity: .8; }
     }
 </style>
@@ -353,7 +226,7 @@
         <p>Discover the transformative experiences of our guests. Real stories of relaxation, rejuvenation, and holistic wellness from those who have found their sanctuary with us.</p>
     </section>
 
-    {{-- TESTIMONIALS --}}
+    {{-- TESTIMONIALS (HANYA LIST, TANPA FORM) --}}
     <section class="testimonials">
         <div class="testimonial-grid" id="testimonialGrid"></div>
 

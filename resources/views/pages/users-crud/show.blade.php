@@ -320,6 +320,45 @@
                 </div>
             </div>
 
+            {{-- USER TESTIMONIALS (CARD BARU) --}}
+            <div class="box mt-5">
+                <div class="flex items-center p-5 border-b border-slate-200/60 dark:border-darkmode-400">
+                    <div class="w-10 h-10 rounded-lg bg-warning/10 text-warning flex items-center justify-center mr-3 flex-none">
+                        <i data-feather="star" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="font-medium text-base mr-auto">User Testimonials</h2>
+                    <span class="text-slate-500 text-xs">{{ $testimonials->count() }} testimonial(s)</span>
+                </div>
+                <div class="p-5">
+                    @if($testimonials->count())
+                        <div class="space-y-4">
+                            @foreach($testimonials as $t)
+                                <div class="p-4 border border-slate-200 dark:border-darkmode-400 rounded-lg bg-slate-50 dark:bg-darkmode-700">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="flex items-center gap-1 text-warning">
+                                            @for($i=1; $i<=5; $i++)
+                                                <i data-feather="star" class="w-3.5 h-3.5" style="{{ $i <= $t->rating ? 'fill:currentColor' : 'opacity:0.3' }}"></i>
+                                            @endfor
+                                        </div>
+                                        <span class="badge {{ $t->is_active ? 'bg-success' : 'bg-slate-500' }} text-white text-[10px] px-2 py-0.5 rounded">{{ $t->is_active ? 'Published' : 'Hidden' }}</span>
+                                    </div>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 italic mb-2">"{{ Str::limit($t->message, 150) }}"</p>
+                                    <div class="text-xs text-slate-500">
+                                        <span class="font-medium">{{ $t->name }}</span> — {{ $t->created_at->format('d M Y') }}
+                                        @if($t->is_edited) <span class="ml-2 text-warning">(Edited)</span> @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="bk-empty">
+                            <i data-feather="star"></i>
+                            No testimonials yet.
+                        </div>
+                    @endif
+                </div>
+            </div>
+
         </div>
 
     </div>

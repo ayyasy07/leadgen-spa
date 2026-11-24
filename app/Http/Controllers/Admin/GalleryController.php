@@ -8,42 +8,35 @@ use App\Models\GalleryCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 
 class GalleryController extends Controller
 {
     public function index(Request $request)
     {
-        $filter   = $request->get('filter', 'all');        // all | featured
-        $category = $request->get('category', 'all');      // all | uncategorized | {slug}
+        $filter   = $request->get('filter', 'all');
+        $category = $request->get('category', 'all');
 
-        // ==========================================
-        // BASE QUERY
-        // ==========================================
         $query = Gallery::with('category');
 
-        // Filter status
         if ($filter === 'featured') {
             $query->where('is_featured', 1);
         }
 
-        // Filter kategori
         if ($category === 'uncategorized') {
             $query->where(function ($q) {
                 $q->whereNull('category_id')
-                ->orWhereDoesntHave('category');  // kategori soft-deleted
+                ->orWhereDoesntHave('category');
             });
         } elseif ($category !== 'all') {
             $cat = GalleryCategory::where('slug', $category)->first();
             if ($cat) {
                 $query->where('category_id', $cat->id);
             } else {
-                $query->whereRaw('1 = 0'); // kosong
+                $query->whereRaw('1 = 0');
             }
         }
 
-        // ==========================================
-        // PAGINATION
-        // ==========================================
         $galleries = $query
             ->orderByDesc('is_featured')
             ->orderBy('sort_order')
@@ -51,26 +44,18 @@ class GalleryController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        // ==========================================
-        // COUNTS (buat tombol + dropdown)
-        // ==========================================
-
-        // Total semua gallery
         $countsAll = Gallery::count();
 
-        // Count per kategori (dari DB)
         $categories = GalleryCategory::withCount('galleries')
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
 
-        // Count "No Category" — null ATAU soft-deleted
         $uncategorizedCount = Gallery::where(function ($q) {
             $q->whereNull('category_id')
             ->orWhereDoesntHave('category');
         })->count();
 
-        // Count featured — total + per kategori aktif
         $featuredTotal = Gallery::where('is_featured', 1)->count();
         $featuredCurrentCategory = 0;
 
@@ -89,12 +74,9 @@ class GalleryController extends Controller
                     ->count();
             }
         } else {
-            $featuredCurrentCategory = $featuredTotal; // kategori "Semua" → global
+            $featuredCurrentCategory = $featuredTotal;
         }
 
-        // ==========================================
-        // LABEL TOMBOL KIRI (dinamis)
-        // ==========================================
         $categoryLabel = 'All';
         if ($category === 'uncategorized') {
             $categoryLabel = 'No Category';
@@ -141,7 +123,6 @@ class GalleryController extends Controller
         $data['is_featured'] = $request->boolean('is_featured') ? 1 : 0;
         $data['sort_order']  = (int) ($request->sort_order ?? 0);
 
-        // Set featured_at kalo di-featured
         $data['featured_at'] = $data['is_featured'] ? now() : null;
 
         if ($request->hasFile('image')) {
@@ -150,12 +131,12 @@ class GalleryController extends Controller
 
         DB::transaction(function () use ($data) {
             $gallery = Gallery::create($data);
-
-            // FIFO: kalo featured → limit
             if ($data['is_featured']) {
                 $this->enforceFeaturedLimit($gallery->id);
             }
         });
+
+        Cache::forget('homepage_data');
 
         return redirect()
             ->route('admin.galleries.index')
@@ -191,13 +172,11 @@ class GalleryController extends Controller
         $data['is_featured'] = $isFeatured ? 1 : 0;
         $data['sort_order']  = (int) ($request->sort_order ?? 0);
 
-        // featured_at cuma disentuh kalo status BERUBAH
         if (!$wasFeatured && $isFeatured) {
-            $data['featured_at'] = now();       // 0 → 1: fresh
+            $data['featured_at'] = now();
         } elseif ($wasFeatured && !$isFeatured) {
-            $data['featured_at'] = null;        // 1 → 0: hapus
+            $data['featured_at'] = null;
         }
-        // 1 → 1: jangan sentuh featured_at
 
         if ($request->hasFile('image')) {
             if ($gallery->image && Storage::disk('public')->exists($gallery->image)) {
@@ -208,12 +187,12 @@ class GalleryController extends Controller
 
         DB::transaction(function () use ($data, $gallery, $wasFeatured, $isFeatured) {
             $gallery->update($data);
-
-            // FIFO: kalo baru jadi featured (0 → 1)
             if (!$wasFeatured && $isFeatured) {
                 $this->enforceFeaturedLimit($gallery->id);
             }
         });
+
+        Cache::forget('homepage_data');
 
         return redirect()
             ->route('admin.galleries.index')
@@ -227,13 +206,11 @@ class GalleryController extends Controller
         }
 
         $gallery->delete();
+        Cache::forget('homepage_data');
 
         return back()->with('success', 'Gallery deleted.');
     }
 
-    /**
-     * Reorder galleries (drag & drop).
-     */
     public function reorder(Request $request)
     {
         $request->validate([
@@ -245,12 +222,11 @@ class GalleryController extends Controller
             Gallery::where('id', $id)->update(['sort_order' => $index + 1]);
         }
 
+        Cache::forget('homepage_data');
+
         return response()->json(['success' => true]);
     }
 
-    /**
-     * Bulk action.
-     */
     public function bulk(Request $request)
     {
         $validated = $request->validate([
@@ -265,12 +241,10 @@ class GalleryController extends Controller
         DB::transaction(function () use ($ids, $action, &$msg) {
             switch ($action) {
                 case 'featured':
-                    // Set featured_at sekarang buat semua
                     Gallery::whereIn('id', $ids)->update([
                         'is_featured' => 1,
                         'featured_at' => now(),
                     ]);
-                    // FIFO
                     $this->enforceFeaturedLimit();
                     $msg = count($ids) . ' photo(s) set to Featured';
                     break;
@@ -306,16 +280,11 @@ class GalleryController extends Controller
             }
         });
 
+        Cache::forget('homepage_data');
+
         return back()->with('success', $msg ?? 'Action completed.');
     }
 
-    /**
-     * ==========================================
-     * FIFO — Batasi jumlah featured
-     * ==========================================
-     * Kalo featured > max → unset yang featured_at paling lama.
-     * Kecuali $exceptId (yang baru di-set).
-     */
     private function enforceFeaturedLimit(?int $exceptId = null): void
     {
         $max = Gallery::maxFeatured();
@@ -330,7 +299,7 @@ class GalleryController extends Controller
 
         $query = Gallery::where('is_featured', 1)
             ->orderBy('featured_at')
-            ->orderBy('id'); // fallback kalo featured_at null
+            ->orderBy('id');
 
         if ($exceptId) {
             $query->where('id', '!=', $exceptId);

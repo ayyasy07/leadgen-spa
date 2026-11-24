@@ -8,6 +8,7 @@ use App\Models\TreatmentPrice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 
 class TreatmentController extends Controller
@@ -16,7 +17,6 @@ class TreatmentController extends Controller
     {
         $query = Treatment::with('prices');
 
-        // Filter kategori (string)
         $category = $request->get('category', 'all');
         if ($category !== 'all') {
             if ($category === 'uncategorized') {
@@ -28,7 +28,6 @@ class TreatmentController extends Controller
             }
         }
 
-        // Filter featured
         $filter = $request->get('featured') == '1' ? 'featured' : 'all';
         if ($filter === 'featured') {
             $query->where('is_featured', 1);
@@ -36,7 +35,6 @@ class TreatmentController extends Controller
 
         $treatments = $query->orderBy('name')->get();
 
-        // ===== KATEGORI DINAMIS (dari DB) =====
         $categories = Treatment::query()
             ->select('category')
             ->whereNotNull('category')
@@ -45,7 +43,6 @@ class TreatmentController extends Controller
             ->orderBy('category')
             ->pluck('category');
 
-        // Count per kategori (global, bukan hasil filter)
         $countsPerCategory = Treatment::query()
             ->selectRaw('category, COUNT(*) as total')
             ->whereNotNull('category')
@@ -59,7 +56,6 @@ class TreatmentController extends Controller
 
         $countsAll = Treatment::count();
 
-        // Featured count (di kategori yang lagi dipilih)
         $featuredQuery = Treatment::where('is_featured', 1);
         if ($category !== 'all') {
             if ($category === 'uncategorized') {
@@ -72,7 +68,6 @@ class TreatmentController extends Controller
         }
         $featuredCurrentCategory = $featuredQuery->count();
 
-        // Label kategori yang lagi aktif
         $categoryLabel = 'Category';
         if ($category === 'uncategorized') {
             $categoryLabel = 'No Category';
@@ -147,7 +142,6 @@ class TreatmentController extends Controller
         }
 
         DB::transaction(function () use ($data, $request) {
-            // Kalau admin centang featured → unset featured lain di kategori
             if ($data['is_featured'] == 1 && !empty($data['category'])) {
                 Treatment::where('category', $data['category'])
                     ->where('is_featured', 1)
@@ -156,9 +150,6 @@ class TreatmentController extends Controller
 
             $treatment = Treatment::create($data);
 
-            // AUTO-FEATURED (cuma di store):
-            // Kalo admin ga centang featured & treatment aktif,
-            // dan kategori ini belum ada featured aktif → jadi featured
             if ($data['is_featured'] == 0 && $data['is_active'] == 1) {
                 $hasFeatured = Treatment::where('category', $data['category'])
                     ->where('is_featured', 1)
@@ -179,8 +170,8 @@ class TreatmentController extends Controller
             }
         });
 
-        // FIFO FALLBACK — pastiin kategori punya featured (kalau ada treatment aktif)
         $this->enforceFeaturedPerCategory($data['category']);
+        Cache::forget('homepage_data');
 
         return redirect()
             ->route('admin.treatments.index')
@@ -255,7 +246,6 @@ class TreatmentController extends Controller
         }
 
         DB::transaction(function () use ($data, $request, $treatment) {
-            // Kalau admin centang featured → unset featured lain di kategori
             if ($data['is_featured'] == 1 && !empty($data['category'])) {
                 Treatment::where('category', $data['category'])
                     ->where('id', '!=', $treatment->id)
@@ -275,9 +265,8 @@ class TreatmentController extends Controller
             }
         });
 
-        // FIFO FALLBACK — kalo kategori ini jadi kosong featured,
-        // pilih pengganti dari treatment aktif lain (exclude yang barusan di-update)
         $this->enforceFeaturedPerCategory($data['category'], $treatment->id);
+        Cache::forget('homepage_data');
 
         return redirect()
             ->route('admin.treatments.index')
@@ -297,25 +286,16 @@ class TreatmentController extends Controller
         $treatment->prices()->delete();
         $treatment->delete();
 
-        // FIFO FALLBACK
         $this->enforceFeaturedPerCategory($category);
+        Cache::forget('homepage_data');
 
         return back()->with('success', 'Treatment deleted.');
     }
 
-    /* ============================================
-       FIX 3 — FIFO FALLBACK FEATURED PER KATEGORI
-
-       Kalo kategori ini GA punya featured aktif,
-       otomatis pilih treatment aktif paling lama (FIFO by created_at).
-
-       $excludeId → treatment yang barusan di-update (biar ga auto-featured balik).
-    ============================================ */
     private function enforceFeaturedPerCategory(string $category, ?int $excludeId = null): void
     {
         if (empty($category)) return;
 
-        // Cek apakah masih ada featured aktif di kategori ini
         $hasFeatured = Treatment::where('category', $category)
             ->where('is_featured', 1)
             ->where('is_active', 1)
@@ -323,12 +303,10 @@ class TreatmentController extends Controller
 
         if ($hasFeatured) return;
 
-        // FIFO: ambil treatment aktif paling lama
         $query = Treatment::where('category', $category)
             ->where('is_active', 1)
             ->orderBy('created_at');
 
-        // Exclude treatment yang barusan di-update
         if ($excludeId) {
             $query->where('id', '!=', $excludeId);
         }

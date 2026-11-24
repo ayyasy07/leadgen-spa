@@ -10,115 +10,96 @@ use App\Models\Package;
 use App\Models\Testimonial;
 use App\Models\Treatment;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        $heroSliders = HeroSlider::where('is_active', 1)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
-
-        // ==========================================
-        // TREATMENTS — FILTER is_active
-        // Cuma treatment aktif yang dipake di homepage
-        // ==========================================
-        $treatments = Treatment::with('prices')
-            ->where('is_active', 1)
-            ->orderByDesc('is_featured')
-            ->orderBy('name')
-            ->get();
-
-        // ==========================================
-        // KATEGORI — prioritas: kategori yang punya featured
-        // Kategori yang semua treatment-nya inactive OTOMATIS ga muncul
-        // (karena $treatments udah di-filter is_active = 1)
-        // ==========================================
-        $featuredCats = $treatments
-            ->where('is_featured', true)
-            ->pluck('category')
-            ->unique()
-            ->values();
-
-        $otherCats = $treatments
-            ->pluck('category')
-            ->unique()
-            ->reject(function ($cat) use ($featuredCats) {
-                return $featuredCats->contains($cat);
-            })
-            ->values();
-
-        $treatmentCategories = $featuredCats
-            ->merge($otherCats)
-            ->take(4)
-            ->values();
-
-        // ==========================================
-        // GALLERIES — Featured dulu (FIFO), terus fallback latest active
-        // Max = Gallery::maxFeatured() (default 10 dari config)
-        // ==========================================
-        $maxFeatured = Gallery::maxFeatured();
-
-        $galleries = Gallery::where('is_active', 1)
-            ->where('is_featured', 1)
-            ->orderBy('featured_at')        // FIFO — paling lama dulu
-            ->orderByDesc('created_at')     // fallback
-            ->take($maxFeatured)
-            ->get();
-
-        // Kalo featured < max → fallback latest active (non-featured)
-        if ($galleries->count() < $maxFeatured) {
-            $needed     = $maxFeatured - $galleries->count();
-            $excludeIds = $galleries->pluck('id')->all();
-
-            $fallback = Gallery::where('is_active', 1)
-                ->where('is_featured', 0)
-                ->when(!empty($excludeIds), function ($q) use ($excludeIds) {
-                    $q->whereNotIn('id', $excludeIds);
-                })
+        // Cache data berat selama 30 menit (1800 detik)
+        $data = Cache::remember('homepage_data', 1800, function () {
+            
+            $heroSliders = HeroSlider::where('is_active', 1)
                 ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
+
+            $treatments = Treatment::with('prices')
+                ->where('is_active', 1)
+                ->orderByDesc('is_featured')
+                ->orderBy('name')
+                ->get();
+
+            $featuredCats = $treatments->where('is_featured', true)->pluck('category')->unique()->values();
+
+            $otherCats = $treatments->pluck('category')->unique()->reject(function ($cat) use ($featuredCats) {
+                return $featuredCats->contains($cat);
+            })->values();
+
+            $treatmentCategories = $featuredCats->merge($otherCats)->take(4)->values();
+
+            $maxFeatured = Gallery::maxFeatured();
+
+            $galleries = Gallery::where('is_active', 1)
+                ->where('is_featured', 1)
+                ->orderBy('featured_at')
                 ->orderByDesc('created_at')
-                ->take($needed)
+                ->take($maxFeatured)
                 ->get();
 
-            $galleries = $galleries->merge($fallback);
-        }
+            if ($galleries->count() < $maxFeatured) {
+                $needed     = $maxFeatured - $galleries->count();
+                $excludeIds = $galleries->pluck('id')->all();
 
-        // ==========================================
-        // PACKAGES — Featured (max 3, FIFO) + fallback latest active
-        // ==========================================
-        $featuredPackages = Package::where('is_active', 1)
-            ->where('is_featured', 1)
-            ->orderBy('featured_at')
-            ->take(3)
-            ->get();
+                $fallback = Gallery::where('is_active', 1)
+                    ->where('is_featured', 0)
+                    ->when(!empty($excludeIds), function ($q) use ($excludeIds) {
+                        $q->whereNotIn('id', $excludeIds);
+                    })
+                    ->orderBy('sort_order')
+                    ->orderByDesc('created_at')
+                    ->take($needed)
+                    ->get();
 
-        if ($featuredPackages->count() < 3) {
-            $needed = 3 - $featuredPackages->count();
-            $excludeIds = $featuredPackages->pluck('id')->all();
+                $galleries = $galleries->merge($fallback);
+            }
 
-            $fallback = Package::where('is_active', 1)
-                ->where('is_featured', 0)
-                ->when(!empty($excludeIds), function ($q) use ($excludeIds) {
-                    $q->whereNotIn('id', $excludeIds);
-                })
+            $featuredPackages = Package::where('is_active', 1)
+                ->where('is_featured', 1)
+                ->orderBy('featured_at')
+                ->take(3)
+                ->get();
+
+            if ($featuredPackages->count() < 3) {
+                $needed = 3 - $featuredPackages->count();
+                $excludeIds = $featuredPackages->pluck('id')->all();
+
+                $fallback = Package::where('is_active', 1)
+                    ->where('is_featured', 0)
+                    ->when(!empty($excludeIds), function ($q) use ($excludeIds) {
+                        $q->whereNotIn('id', $excludeIds);
+                    })
+                    ->latest()
+                    ->take($needed)
+                    ->get();
+
+                $featuredPackages = $featuredPackages->merge($fallback);
+            }
+
+            $testimonials = Testimonial::where('is_active', 1)
                 ->latest()
-                ->take($needed)
+                ->take(3)
                 ->get();
 
-            $featuredPackages = $featuredPackages->merge($fallback);
-        }
+            $blogs = Blog::where('is_published', 1)
+                ->orderByDesc('published_at')
+                ->take(3)
+                ->get();
 
-        $testimonials = Testimonial::where('is_active', 1)
-            ->latest()
-            ->take(3)
-            ->get();
+            return compact('heroSliders', 'treatments', 'treatmentCategories', 'galleries', 'featuredPackages', 'testimonials', 'blogs');
+        });
 
-        $blogs = Blog::where('is_published', 1)
-            ->orderByDesc('published_at')
-            ->take(3)
-            ->get();
+        extract($data);
 
         $formatHeroText = function ($text) {
             if (empty($text)) return '';
@@ -146,27 +127,14 @@ class HomeController extends Controller
             ];
         })->values()->all();
 
-        // ==========================================
-        // TREATMENT DATA JSON — featured dulu, fallback aktif pertama
-        // ==========================================
         $treatmentDataJson = [];
         foreach ($treatmentCategories as $cat) {
             $catItems = $treatments->where('category', $cat)->values();
-
-            // Prioritas: featured AKTIF → fallback treatment aktif pertama
-            $ta = $catItems->first(function ($t) {
-                return $t->is_featured;
-            }) ?? $catItems->first();
-
+            $ta = $catItems->first(function ($t) { return $t->is_featured; }) ?? $catItems->first();
             if (!$ta) continue;
 
-            $img1 = $ta->image
-                ? asset('storage/'.$ta->image)
-                : asset('user/assets/sep.jpe');
-
-            $img2 = $ta->image_2
-                ? asset('storage/'.$ta->image_2)
-                : asset('user/assets/download.jpe');
+            $img1 = $ta->image ? asset('storage/'.$ta->image) : asset('user/assets/sep.jpe');
+            $img2 = $ta->image_2 ? asset('storage/'.$ta->image_2) : asset('user/assets/download.jpe');
 
             $treatmentDataJson[Str::slug($cat)] = [
                 'title'    => $ta->name ?? '',
@@ -182,18 +150,9 @@ class HomeController extends Controller
         })->values()->all();
 
         return view('user.pages.index', compact(
-            'heroSliders',
-            'treatments',
-            'treatmentCategories',
-            'galleries',
-            'featuredPackages',
-            'testimonials',
-            'blogs',
-            'heroSlidesJson',
-            'treatmentDataJson',
-            'galleryImagesJson',
-            'formatHeroText',
-            'formatHeroEyebrow'
+            'heroSliders', 'treatments', 'treatmentCategories', 'galleries', 'featuredPackages',
+            'testimonials', 'blogs', 'heroSlidesJson', 'treatmentDataJson', 'galleryImagesJson',
+            'formatHeroText', 'formatHeroEyebrow'
         ));
     }
 }

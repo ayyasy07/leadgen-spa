@@ -7,6 +7,7 @@ use App\Models\Blog;
 use App\Models\BlogCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 
 class BlogController extends Controller
@@ -15,7 +16,6 @@ class BlogController extends Controller
     {
         $query = Blog::with('category');
 
-        // ===== FILTER KATEGORI =====
         $category = $request->get('category', 'all');
         if ($category !== 'all') {
             if ($category === 'uncategorized') {
@@ -27,7 +27,6 @@ class BlogController extends Controller
             }
         }
 
-        // ===== FILTER STATUS =====
         $status = $request->get('status', 'all');
         if (!in_array($status, ['all', 'published', 'draft'])) {
             $status = 'all';
@@ -43,7 +42,6 @@ class BlogController extends Controller
             ->orderByDesc('created_at')
             ->get();
 
-        // ===== KATEGORI DINAMIS + COUNT =====
         $categories = BlogCategory::withCount('blogs')
             ->orderBy('sort_order')
             ->orderBy('name')
@@ -54,7 +52,6 @@ class BlogController extends Controller
         $uncategorizedCount = Blog::whereNull('category_id')->count();
         $countsAll = Blog::count();
 
-        // Label kategori yang lagi aktif
         $categoryLabel = 'Category';
         if ($category === 'uncategorized') {
             $categoryLabel = 'No Category';
@@ -63,7 +60,6 @@ class BlogController extends Controller
             $categoryLabel = $activeCat ? $activeCat->name : 'Category';
         }
 
-        // ===== STATUS COUNT (per kategori aktif) =====
         $statusBaseQuery = Blog::query();
         if ($category !== 'all') {
             if ($category === 'uncategorized') {
@@ -117,8 +113,6 @@ class BlogController extends Controller
             'is_published'     => 'nullable|boolean',
             'published_at'     => 'nullable|date',
             'sort_order'       => 'nullable|integer|min:0',
-
-            // EXTRA
             'direction'        => 'nullable|string|in:ltr,rtl',
             'text_align'       => 'nullable|string|in:left,center,right,justify',
             'line_height'      => 'nullable|string|in:1.4,1.6,1.8,2.0',
@@ -149,12 +143,10 @@ class BlogController extends Controller
             $data['published_at'] = now();
         }
 
-        // ===== THUMBNAIL =====
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('blogs', 'public');
         }
 
-        // ===== GALLERY (multiple) — FLAT di blogs/ =====
         if ($request->hasFile('gallery')) {
             $galleryPaths = [];
             foreach ($request->file('gallery') as $file) {
@@ -168,6 +160,7 @@ class BlogController extends Controller
         }
 
         Blog::create($data);
+        Cache::forget('homepage_data');
 
         return redirect()
             ->route('admin.blogs.index')
@@ -202,8 +195,6 @@ class BlogController extends Controller
             'is_published'     => 'nullable|boolean',
             'published_at'     => 'nullable|date',
             'sort_order'       => 'nullable|integer|min:0',
-
-            // EXTRA
             'direction'        => 'nullable|string|in:ltr,rtl',
             'text_align'       => 'nullable|string|in:left,center,right,justify',
             'line_height'      => 'nullable|string|in:1.4,1.6,1.8,2.0',
@@ -234,7 +225,6 @@ class BlogController extends Controller
             $data['published_at'] = now();
         }
 
-        // ===== THUMBNAIL =====
         if ($request->hasFile('image')) {
             if ($blog->image && Storage::disk('public')->exists($blog->image)) {
                 Storage::disk('public')->delete($blog->image);
@@ -242,9 +232,7 @@ class BlogController extends Controller
             $data['image'] = $request->file('image')->store('blogs', 'public');
         }
 
-        // ===== GALLERY — replace kalo upload baru =====
         if ($request->hasFile('gallery')) {
-            // Hapus gallery lama
             if ($blog->gallery && is_array($blog->gallery)) {
                 foreach ($blog->gallery as $oldImg) {
                     if ($oldImg && Storage::disk('public')->exists($oldImg)) {
@@ -263,6 +251,7 @@ class BlogController extends Controller
         }
 
         $blog->update($data);
+        Cache::forget('homepage_data');
 
         return redirect()
             ->route('admin.blogs.index')
@@ -271,12 +260,10 @@ class BlogController extends Controller
 
     public function destroy(Blog $blog)
     {
-        // Hapus thumbnail
         if ($blog->image && Storage::disk('public')->exists($blog->image)) {
             Storage::disk('public')->delete($blog->image);
         }
 
-        // Hapus gallery
         if ($blog->gallery && is_array($blog->gallery)) {
             foreach ($blog->gallery as $img) {
                 if ($img && Storage::disk('public')->exists($img)) {
@@ -286,6 +273,7 @@ class BlogController extends Controller
         }
 
         $blog->delete();
+        Cache::forget('homepage_data');
 
         return back()->with('success', 'Blog deleted.');
     }
@@ -300,6 +288,8 @@ class BlogController extends Controller
         foreach ($request->order as $index => $id) {
             Blog::where('id', $id)->update(['sort_order' => $index + 1]);
         }
+
+        Cache::forget('homepage_data');
 
         return response()->json(['success' => true]);
     }

@@ -6,12 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Testimonial;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 
 class TestimonialController extends Controller
 {
-    /**
-     * LIST TESTIMONIALS
-     */
     public function index()
     {
         $testimonials = Testimonial::latest()->get();
@@ -22,9 +20,20 @@ class TestimonialController extends Controller
         ]);
     }
 
-    /**
-     * FORM CREATE
-     */
+    public function show(Testimonial $testimonial)
+    {
+        $userBookings = [];
+        if ($testimonial->user_id) {
+            $userBookings = \App\Models\Booking::where('user_id', $testimonial->user_id)->latest()->get();
+        }
+
+        return view('pages.testimonials-crud.show', [
+            'testimonial' => $testimonial,
+            'userBookings' => $userBookings,
+            'layout' => 'side-menu',
+        ]);
+    }
+
     public function create()
     {
         return view('pages.testimonials-crud.create', [
@@ -32,9 +41,6 @@ class TestimonialController extends Controller
         ]);
     }
 
-    /**
-     * SIMPAN DATA BARU
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -50,34 +56,38 @@ class TestimonialController extends Controller
         ]);
 
         $data['is_active'] = $request->boolean('is_active') ? 1 : 0;
+        $data['status'] = 'approved'; 
 
         if ($request->hasFile('photo')) {
             $data['photo'] = $request->file('photo')->store('testimonials', 'public');
         }
 
         Testimonial::create($data);
+        Cache::forget('homepage_data');
 
         return redirect()
             ->route('admin.testimonials.index')
             ->with('success', 'Testimonial created.');
     }
 
-    /**
-     * FORM EDIT
-     */
     public function edit(Testimonial $testimonial)
     {
+        if ($testimonial->user_id) {
+            return redirect()->route('admin.testimonials.index')->with('error', 'Cannot edit user-submitted testimonials.');
+        }
+
         return view('pages.testimonials-crud.edit', [
             'testimonial' => $testimonial,
             'layout' => 'side-menu',
         ]);
     }
 
-    /**
-     * UPDATE DATA
-     */
     public function update(Request $request, Testimonial $testimonial)
     {
+        if ($testimonial->user_id) {
+            return redirect()->route('admin.testimonials.index')->with('error', 'Cannot edit user-submitted testimonials.');
+        }
+
         $request->validate([
             'name'    => 'required|string|max:255',
             'role'    => 'nullable|string|max:255',
@@ -100,18 +110,37 @@ class TestimonialController extends Controller
         }
 
         $testimonial->update($data);
+        Cache::forget('homepage_data');
 
         return redirect()
             ->route('admin.testimonials.index')
             ->with('success', 'Testimonial updated.');
     }
 
-    /**
-     * DELETE (SOFT DELETE)
-     */
+    public function approve(Testimonial $testimonial)
+    {
+        $testimonial->update([
+            'status'    => 'approved',
+            'is_active' => 1,
+        ]);
+        Cache::forget('homepage_data');
+        return back()->with('success', 'Testimonial approved and published.');
+    }
+
+    public function hide(Testimonial $testimonial)
+    {
+        $testimonial->update([
+            'status'    => 'hidden',
+            'is_active' => 0,
+        ]);
+        Cache::forget('homepage_data');
+        return back()->with('success', 'Testimonial hidden from website.');
+    }
+
     public function destroy(Testimonial $testimonial)
     {
         $testimonial->delete();
+        Cache::forget('homepage_data');
 
         return back()->with('success', 'Testimonial deleted.');
     }

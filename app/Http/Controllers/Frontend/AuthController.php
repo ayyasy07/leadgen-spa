@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 
 class AuthController extends Controller
 {
@@ -63,12 +64,27 @@ class AuthController extends Controller
             'phone'    => 'nullable|string|max:20',
             'password' => 'required|string|min:8|confirmed',
             'agree'    => 'accepted',
+            'cf-turnstile-response' => 'required',
         ], [
             'agree.accepted'     => 'You must agree to the Terms & Conditions.',
             'password.confirmed' => 'Password confirmation does not match.',
             'password.min'       => 'Password must be at least 8 characters.',
             'email.unique'       => 'Email is already registered.',
+            'cf-turnstile-response.required' => 'Please complete the CAPTCHA verification.',
         ]);
+
+        // VERIFIKASI KE CLOUDFLARE TURNSTILE
+        $turnstileResponse = Http::asForm()->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
+            'secret'   => config('services.turnstile.secret_key'),
+            'response' => $request->input('cf-turnstile-response'),
+            'remoteip' => $request->ip(),
+        ]);
+
+        if (!$turnstileResponse->successful() || !$turnstileResponse->json('success')) {
+            return back()
+                ->withInput($request->except('password', 'password_confirmation'))
+                ->with('error', 'CAPTCHA verification failed. Please try again.');
+        }
 
         User::create([
             'name'     => $request->name,

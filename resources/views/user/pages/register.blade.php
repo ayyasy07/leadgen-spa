@@ -69,7 +69,6 @@
             <label for="password">Password</label>
             <div class="input-wrapper">
                 <i class="fa-solid fa-lock icon-left"></i>
-                {{-- Icon mata udah gue hapus dari sini --}}
                 <input type="password"
                        id="password"
                        name="password"
@@ -91,6 +90,13 @@
             </div>
         </div>
 
+        {{-- TURNSTILE WIDGET --}}
+        <div class="form-group" style="margin-bottom: 20px;">
+            <div class="cf-turnstile" 
+                 data-sitekey="{{ config('services.turnstile.site_key') }}"
+                 data-theme="light"></div>
+        </div>
+
         <label class="terms">
             <input type="checkbox" name="agree" required>
             <span>I agree to the <a href="#">Terms &amp; Conditions</a> and <a href="#">Privacy Policy</a>.</span>
@@ -109,11 +115,13 @@
 @endsection
 
 @push('scripts')
-<script>
-    // Script toggle password udah gue hapus karena ikonnya juga udah ilang
+{{-- TURNSTILE SCRIPT --}}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
+<script>
     const registerForm = document.getElementById('registerForm');
     const btnText = document.getElementById('btnText');
+    
     if (registerForm && btnText) {
         registerForm.addEventListener('submit', () => {
             btnText.innerHTML = '<span class="loading"></span>Creating account...';
