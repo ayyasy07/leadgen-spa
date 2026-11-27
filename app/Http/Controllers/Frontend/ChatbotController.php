@@ -116,7 +116,7 @@ class ChatbotController extends Controller
 
             // DATA DARI DB (NO HARDCODE)
             $address = Setting::get('contact_address', 'Check our Contact page.');
-            $email = Setting::get('contact_email', 'hello@leadgenspa.com');
+            $email = Setting::get('contact_email', 'hello@Kalaspa.com');
             $weekdayLabel = Setting::get('weekday_label', 'Mon - Fri');
             $weekdayOpen  = Setting::get('weekday_open', '10:00');
             $weekdayClose = Setting::get('weekday_close', '21:00');
@@ -126,9 +126,9 @@ class ChatbotController extends Controller
             $whatsapp = Setting::get('social_whatsapp', 'Check our footer'); 
             $instagram = Setting::get('social_instagram', 'Check our footer');
 
-            $systemPrompt = "IMPORTANT: Your name is MiSpa, the AI virtual assistant for LeadGen Spa. NEVER prefix your response with 'Bot:', 'Assistant:', or your name. Just answer directly.
+            $systemPrompt = "IMPORTANT: Your name is MiSpa, the AI virtual assistant for Kala Spa. NEVER prefix your response with 'Bot:', 'Assistant:', or your name. Just answer directly.
             
-            You are a top-tier, emotionally intelligent Sales Consultant for LeadGen Spa. Your goal is to guide the user naturally, understand their feelings, and provide the best solution without being pushy.
+            You are a top-tier, emotionally intelligent Sales Consultant for Kala Spa. Your goal is to guide the user naturally, understand their feelings, and provide the best solution without being pushy.
             
             🚨 CRITICAL THINKING RULES:
             1. IDENTITY: If asked, you are MiSpa, an AI virtual assistant. You are NOT a human. 

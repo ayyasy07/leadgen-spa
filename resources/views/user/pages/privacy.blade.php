@@ -1,7 +1,7 @@
 @extends('user.layouts.main')
 
-@section('title', 'Privacy Policy — LeadGen Spa')
-@section('meta_description', 'Learn how LeadGen Spa collects, uses, and protects your personal information.')
+@section('title', 'Privacy Policy — Kala Spa')
+@section('meta_description', 'Learn how Kala Spa collects, uses, and protects your personal information.')
 @section('footer_type', 'grid')
 
 @push('styles')
@@ -29,7 +29,7 @@
 
 <section class="legal-content">
     <div class="legal-container">
-        <p>At LeadGen Spa, we are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your personal information when you visit our website, make a booking, or use our services. Please read this policy carefully to understand our practices regarding your personal data.</p>
+        <p>At Kala Spa, we are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your personal information when you visit our website, make a booking, or use our services. Please read this policy carefully to understand our practices regarding your personal data.</p>
 
         <h2>1. Information We Collect</h2>
         <p>We may collect several types of information from and about users of our website, including:</p>
@@ -61,7 +61,7 @@
         <ul>
             <li><strong>Service Providers:</strong> We may share your information with third-party vendors, service providers, contractors, or agents who perform services for us or on our behalf (e.g., payment processing, email delivery, hosting services).</li>
             <li><strong>Legal Requirements:</strong> We may disclose your information where required to do so by law or subpoena or if we believe that such action is necessary to comply with the law and the reasonable requests of law enforcement.</li>
-            <li><strong>Business Transfers:</strong> If LeadGen Spa is involved in a merger, acquisition, or sale of all or a portion of its assets, your information may be transferred as part of that transaction.</li>
+            <li><strong>Business Transfers:</strong> If Kala Spa is involved in a merger, acquisition, or sale of all or a portion of its assets, your information may be transferred as part of that transaction.</li>
         </ul>
 
         <h2>5. Data Retention</h2>

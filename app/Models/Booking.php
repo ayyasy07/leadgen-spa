@@ -104,7 +104,7 @@ class Booking extends Model
         if (empty($phone)) return '#';
         $name  = $this->customer_name ?? 'Customer';
         $code  = $this->booking_code ?? '-';
-        $message = "Hello {$name}, this is the LeadGen Spa team. We'd like to confirm your booking with code {$code}. Is there anything we can help you with?";
+        $message = "Hello {$name}, this is the Kala Spa team. We'd like to confirm your booking with code {$code}. Is there anything we can help you with?";
         return 'https://wa.me/' . $phone . '?text=' . urlencode($message);
     }
 

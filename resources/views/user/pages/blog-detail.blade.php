@@ -1,6 +1,6 @@
 @extends('user.layouts.main')
 
-@section('title', $blog->meta_title ?? $blog->title . ' — LeadGen Spa')
+@section('title', $blog->meta_title ?? $blog->title . ' — Kala Spa')
 @section('meta_description', $blog->meta_description ?? Str::limit(strip_tags($blog->content), 160))
 @section('footer_type', 'grid')
 

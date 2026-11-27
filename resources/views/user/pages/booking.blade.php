@@ -1,6 +1,6 @@
 @extends('user.layouts.main')
 
-@section('title', 'Book a Treatment — LeadGen Spa')
+@section('title', 'Book a Treatment — Kala Spa')
 @section('meta_description', 'Complete your details to confirm your treatment booking.')
 @section('footer_type', 'grid')
 

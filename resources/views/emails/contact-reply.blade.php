@@ -8,7 +8,7 @@
     <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden">
 
         <div style="background:#3b82f6;padding:24px 30px">
-            <h1 style="color:#fff;margin:0;font-size:18px">LeadGen Spa</h1>
+            <h1 style="color:#fff;margin:0;font-size:18px">Kala Spa</h1>
         </div>
 
         <div style="padding:30px">
@@ -29,7 +29,7 @@
         </div>
 
         <div style="background:#f8fafc;padding:16px 30px;text-align:center;color:#94a3b8;font-size:12px">
-            &copy; {{ date('Y') }} LeadGen Spa. All rights reserved.
+            &copy; {{ date('Y') }} Kala Spa. All rights reserved.
         </div>
     </div>
 </body>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'LeadGen Spa & Salon')</title>
+    <title>@yield('title', 'Kala Spa & Salon')</title>
     <meta name="description" content="@yield('meta_description', 'Premium spa & salon experience — relax, refresh, rejuvenate.')">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">

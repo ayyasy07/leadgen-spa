@@ -1,7 +1,7 @@
 @extends('../layout/' . $layout)
 
 @section('head')
-    <title>Sign In - LeadGen Admin</title>
+    <title>Sign In - Kala Admin</title>
 @endsection
 
 @section('content')
@@ -11,7 +11,7 @@
             <div class="hidden xl:flex flex-col min-h-screen">
                 <a href="{{ route('home') }}" class="-intro-x flex items-center pt-5">
                     <i class="fas fa-spa text-2xl text-white"></i>
-                    <span class="text-white text-lg ml-3">LeadGen Admin</span>
+                    <span class="text-white text-lg ml-3">Kala Admin</span>
                 </a>
                 <div class="my-auto">
                     <div class="-intro-x text-white font-medium text-4xl leading-tight mt-10">

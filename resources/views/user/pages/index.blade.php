@@ -1,6 +1,6 @@
 @extends('user.layouts.main')
 
-@section('title', 'LeadGen — Spa & Salon')
+@section('title', 'Kala — Spa & Salon')
 @section('footer_type', 'grid')
 
 @push('styles')

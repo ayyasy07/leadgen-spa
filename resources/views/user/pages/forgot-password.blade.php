@@ -1,6 +1,6 @@
 @extends('user.layouts.auth')
 
-@section('title', 'Forgot Password — LeadGen Spa')
+@section('title', 'Forgot Password — Kala Spa')
 
 @section('content')
 
@@ -9,7 +9,7 @@
         <div class="logo-badge">
             <i class="fa-solid fa-spa"></i>
         </div>
-        <span class="brand-name">LeadGen</span>
+        <span class="brand-name">Kala</span>
         <h2>Forgot Password</h2>
         <p>Enter your email and we'll send you a reset link</p>
     </div>

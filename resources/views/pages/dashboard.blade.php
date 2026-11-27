@@ -1,7 +1,7 @@
 @extends('../layout/' . $layout)
 
 @section('subhead')
-    <title>Dashboard - LeadGen Admin</title>
+    <title>Dashboard - Kala Admin</title>
 @endsection
 
 @section('subcontent')

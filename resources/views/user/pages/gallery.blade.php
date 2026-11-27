@@ -1,6 +1,6 @@
 @extends('user.layouts.main')
 
-@section('title', 'Gallery — LeadGen Spa')
+@section('title', 'Gallery — Kala Spa')
 @section('meta_description', 'Immerse yourself in tranquility. A glimpse into our peaceful spaces designed for your ultimate relaxation.')
 @section('footer_type', 'grid')
 

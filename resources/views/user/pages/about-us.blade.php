@@ -1,7 +1,7 @@
 @extends('user.layouts.main')
 
-@section('title', 'About Us — LeadGen Spa')
-@section('meta_description', 'Discover the journey of LeadGen Spa, a sanctuary designed for absolute relaxation and holistic wellness.')
+@section('title', 'About Us — Kala Spa')
+@section('meta_description', 'Discover the journey of Kala Spa, a sanctuary designed for absolute relaxation and holistic wellness.')
 @section('footer_type', 'grid')
 
 @push('styles')
@@ -309,7 +309,7 @@
         <div class="about-hero-content">
             <div class="eyebrow">About Us</div>
             <h1>Our Story</h1>
-            <p>Discover the journey of LeadGen Spa, a sanctuary designed for absolute relaxation and holistic wellness.</p>
+            <p>Discover the journey of Kala Spa, a sanctuary designed for absolute relaxation and holistic wellness.</p>
         </div>
     </section>
 
@@ -318,8 +318,8 @@
         <div class="about-welcome-inner">
             <div class="about-welcome-text">
                 <span class="eyebrow">The Spa and Salon Story</span>
-                <h2>Welcome to LeadGen Spa</h2>
-                <p>Founded on the principle of holistic well-being, LeadGen Spa has been a sanctuary for those seeking respite from the bustling world. Our philosophy intertwines ancient healing traditions with modern therapeutic practices.</p>
+                <h2>Welcome to Kala Spa</h2>
+                <p>Founded on the principle of holistic well-being, Kala Spa has been a sanctuary for those seeking respite from the bustling world. Our philosophy intertwines ancient healing traditions with modern therapeutic practices.</p>
                 <p>We believe that true beauty and relaxation stem from a balance of mind, body, and spirit. Every element of our spa — from the ambient lighting to the organic essential oils — is meticulously chosen to transport you to a state of profound tranquility.</p>
                 <a href="{{ route('treatments.index') }}" class="btn">Discover Our Treatments</a>
             </div>

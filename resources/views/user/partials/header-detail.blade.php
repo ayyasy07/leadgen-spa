@@ -8,7 +8,7 @@
 
             {{-- Logo --}}
             <a href="{{ route('home') }}" class="logo">
-                <i class="fas fa-spa"></i> LeadGen
+                <i class="fas fa-spa"></i> Kala
             </a>
         </div>
 

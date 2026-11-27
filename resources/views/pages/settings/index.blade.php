@@ -257,7 +257,7 @@
                                 <label class="form-label">Email</label>
                                 <input type="email" name="contact_email"
                                        value="{{ old('contact_email', $settings['contact_email']) }}"
-                                       class="form-control w-full" placeholder="hello@leadgenspa.com">
+                                       class="form-control w-full" placeholder="hello@Kalaspa.com">
                             </div>
                         </div>
 

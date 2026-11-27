@@ -51,7 +51,7 @@ class HistoryController extends Controller
         if (!Auth::check()) return redirect()->route('login');
         $booking = Booking::where('booking_code', $code)->where('user_id', Auth::id())->firstOrFail();
         $spaInfo = [
-            'name'    => Setting::get('site_name', 'LeadGen Spa'),
+            'name'    => Setting::get('site_name', 'Kala Spa'),
             'address' => Setting::get('contact_address', ''),
             'phone'   => Setting::get('contact_phone', ''),
             'email'   => Setting::get('contact_email', ''),

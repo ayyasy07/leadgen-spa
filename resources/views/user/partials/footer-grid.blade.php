@@ -31,7 +31,7 @@
     <div class="footer-grid">
         <div class="footer-brand">
             <div class="logo">
-                <i class="fas fa-spa"></i> LeadGen
+                <i class="fas fa-spa"></i> Kala
             </div>
             <p>Your sanctuary for relaxation and rejuvenation. Experience breathable luxury.</p>
         </div>
@@ -94,5 +94,5 @@
     </div>
 
     <hr class="footer-divider">
-    <div class="footer-bottom">&copy; {{ date('Y') }} LeadGen Spa &amp; Salon. All rights reserved.</div>
+    <div class="footer-bottom">&copy; {{ date('Y') }} Kala Spa &amp; Salon. All rights reserved.</div>
 </footer>

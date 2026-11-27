@@ -1,6 +1,6 @@
 @extends('user.layouts.main')
 
-@section('title', $treatment->meta_title ?? $treatment->name . ' — LeadGen Spa')
+@section('title', $treatment->meta_title ?? $treatment->name . ' — Kala Spa')
 @section('meta_description', $treatment->meta_description ?? Str::limit($treatment->description, 160))
 @section('footer_type', 'grid')
 

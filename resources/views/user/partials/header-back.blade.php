@@ -6,7 +6,7 @@
 
         <div class="header-back-right">
             <a href="{{ route('home') }}" class="header-back-logo">
-                <i class="fas fa-spa"></i> LeadGen
+                <i class="fas fa-spa"></i> Kala
             </a>
 
             <div class="dropdown">

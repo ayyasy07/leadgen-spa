@@ -1,13 +1,13 @@
 @extends('user.layouts.main')
 
-@section('title', 'Contact Us — LeadGen Spa')
+@section('title', 'Contact Us — Kala Spa')
 @section('meta_description', 'We are here to answer any questions and help you book your perfect wellness experience.')
 @section('footer_type', 'grid')
 
 @php
     $contactAddress = \App\Models\Setting::get('contact_address', '301 The Greenhouse, Custard Factory, London, E2 8DY');
     $contactPhone   = \App\Models\Setting::get('contact_phone', '+44 (0) 123 456 7890');
-    $contactEmail   = \App\Models\Setting::get('contact_email', 'hello@leadgenspa.com');
+    $contactEmail   = \App\Models\Setting::get('contact_email', 'hello@Kalaspa.com');
 
     $mapInput = trim(\App\Models\Setting::get('map_embed_url', ''));
     if (empty($mapInput)) {
